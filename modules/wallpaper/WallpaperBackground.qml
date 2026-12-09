@@ -81,4 +81,10 @@ PanelWindow {
         asynchronous: true
         cache: true
     }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: Modules.openModule("wallpaper")
+    }
 }
