@@ -61,28 +61,12 @@ SettingsPage {
                 id: childCol
                 anchors.left: parent.left
                 anchors.right: parent.right
-                spacing: Globals.geometry.spacing.xs
+                spacing: 0
                 Layout.fillWidth: true
 
                 Repeater {
                     model: wifiListSection.connectedList
                     delegate: wifiDelegate
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Globals.geometry.spacing.xs
-                    visible: wifiListSection.nearbyList.length > 0
-
-                    BaseHeader {
-                        text: "Nearby"
-                        Layout.fillWidth: false
-                        Layout.bottomMargin: 0
-                    }
-
-                    BaseSeparator {
-                        Layout.alignment: Qt.AlignVCenter
-                    }
                 }
 
                 Repeater {

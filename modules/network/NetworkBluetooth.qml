@@ -143,13 +143,13 @@ SettingsPage {
                 id: childCol
                 anchors.left: parent.left
                 anchors.right: parent.right
-                spacing: Globals.geometry.spacing.sm
+                spacing: 0
                 Layout.fillWidth: true
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     visible: root.connectedRows.length > 0
-                    spacing: Globals.geometry.spacing.xs
+                    spacing: 0
 
                     Repeater {
                         id: connectedRepeater
@@ -161,22 +161,7 @@ SettingsPage {
                 ColumnLayout {
                     Layout.fillWidth: true
                     visible: root.pairedRows.length > 0
-                    spacing: Globals.geometry.spacing.xs
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Globals.geometry.spacing.xs
-
-                        BaseHeader {
-                            text: "Paired"
-                            Layout.fillWidth: false
-                            Layout.bottomMargin: 0
-                        }
-
-                        BaseSeparator {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-                    }
+                    spacing: 0
 
                     Repeater {
                         id: pairedRepeater
@@ -188,22 +173,7 @@ SettingsPage {
                 ColumnLayout {
                     Layout.fillWidth: true
                     visible: root.nearbyRows.length > 0
-                    spacing: Globals.geometry.spacing.xs
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Globals.geometry.spacing.xs
-
-                        BaseHeader {
-                            text: "Nearby"
-                            Layout.fillWidth: false
-                            Layout.bottomMargin: 0
-                        }
-
-                        BaseSeparator {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-                    }
+                    spacing: 0
 
                     Repeater {
                         id: nearbyRepeater

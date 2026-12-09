@@ -148,8 +148,6 @@ BaseContainer {
             visible: !Weather.ready
         }
 
-        // Same shape as the wifi/bluetooth section headings: label left, rule filling
-        // the rest, so both pages and this one read the heading the same way.
         RowLayout {
             Layout.fillWidth: true
             spacing: Globals.geometry.spacing.xs

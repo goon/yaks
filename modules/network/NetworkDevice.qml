@@ -28,7 +28,10 @@ Item {
     // A peripheral row is informational: no connect/disconnect/forget, so it
     // must not advertise an action it cannot perform.
     readonly property bool interactive: deviceType !== "peripheral"
-    readonly property bool isHovered: mainMouseArea.containsMouse && root.interactive
+    readonly property bool isHovered: mainMouseArea.containsMouse
+    // Only connected Wi-Fi grows a link-detail subtitle; that row centers its
+    // badges on the whole text block instead of the title line.
+    readonly property bool centeredBadges: deviceType === "wifi" && isConnected
     
     signal connectClicked(string password)
     signal disconnectClicked()
@@ -111,90 +114,20 @@ Item {
                 // the bluetooth/peripheral device icon both sit on the right, so
                 // every device type starts its title at the same x.
                 ColumnLayout {
+                    id: textColumn
                     spacing: 2
                     Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                     Layout.fillWidth: true
 
-                    RowLayout {
-                        id: titleRow
+                    BaseText {
+                        id: titleText
+                        text: root.title
+                        weight: root.isConnected ? Globals.typography.weight.demi : Globals.typography.weight.normal
+                        color: root.isConnected ? Globals.colors.primary : Globals.colors.text
+                        elide: Text.ElideRight
+                        wrapMode: Text.NoWrap
                         Layout.fillWidth: true
-                        spacing: Globals.geometry.spacing.xs
-
-                        // Trailing device glyph: the signal arcs read light next to
-                        // the 16px heart/lock, so it gets a small bump. One value
-                        // for every device type, so rows match whatever they end on.
-                        readonly property int trailingIcon: Globals.typography.icon.lg + Globals.geometry.spacing.xs
-
-                        BaseText {
-                            text: root.title
-                            weight: root.isConnected ? Globals.typography.weight.demi : Globals.typography.weight.normal
-                            font.capitalization: Font.AllUppercase
-                            color: root.isConnected ? Globals.colors.primary : (root.isHovered ? Globals.colors.primary : Globals.colors.text)
-                            elide: Text.ElideRight
-                            wrapMode: Text.NoWrap
-                            Layout.fillWidth: true
-                            Behavior on color { BaseMotion { } }
-                        }
-
-                        // Percentage first, then the badges: the same box and one
-                        // type step down, so the number reads the same size as the
-                        // glyph it sits beside.
-                        Item {
-                            Layout.preferredWidth: titleRow.trailingIcon
-                            Layout.preferredHeight: titleRow.trailingIcon
-                            visible: root.batteryPct >= 0
-
-                            BaseText {
-                                anchors.centerIn: parent
-                                text: Math.round(root.batteryPct) + "%"
-                            }
-                        }
-
-                        RowLayout {
-                            visible: (root.isSecured || root.isKnown) || deviceType !== "wifi"
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            spacing: Globals.geometry.spacing.sm
-
-                            BaseIcon {
-                                icon: "heart"
-                                size: Globals.typography.icon.sm
-                                color: Globals.colors.muted
-                                visible: deviceType === "wifi" && root.isKnown
-                            }
-
-                            BaseIcon {
-                                icon: "lock"
-                                size: Globals.typography.icon.sm
-                                color: Globals.colors.muted
-                                visible: deviceType === "wifi" && root.isSecured
-                            }
-
-                            // One box for the trailing device icon. The signal
-                            // arcs only span 17 of their 24, so a Lucide glyph at
-                            // the full box size reads bigger than the wifi one —
-                            // the glyph sits at icon.md inside the same box to land
-                            // on the same optical size.
-                            Item {
-                                Layout.preferredWidth: titleRow.trailingIcon
-                                Layout.preferredHeight: titleRow.trailingIcon
-
-                                Loader {
-                                    anchors.fill: parent
-                                    visible: root.glyph !== null
-                                    sourceComponent: root.glyph
-                                }
-
-                                BaseIcon {
-                                    anchors.centerIn: parent
-                                    visible: root.glyph === null
-                                    icon: root.iconName
-                                    size: Globals.typography.icon.md
-                                    color: (root.isConnected || root.deviceType === "peripheral" || root.isHovered) ? Globals.colors.primary : Globals.colors.text
-                                    Behavior on color { BaseMotion { } }
-                                }
-                            }
-                        }
-
+                        Behavior on color { BaseMotion { } }
                     }
 
                     BaseSlider {
@@ -216,6 +149,57 @@ Item {
                         elide: Text.ElideRight
                         wrapMode: Text.NoWrap
                         Layout.fillWidth: true
+                    }
+                }
+
+                // Badges center on the whole text block for connected wifi, and
+                // stay on the title line for every other row (the bottom margin
+                // trims the subtitle/bar below the title out of the centering).
+                RowLayout {
+                    id: badges
+                    readonly property int trailingIcon: Globals.typography.icon.lg + Globals.geometry.spacing.xs
+
+                    visible: (root.isSecured || root.isKnown) || deviceType !== "wifi"
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.bottomMargin: root.centeredBadges ? 0 : Math.max(0, textColumn.implicitHeight - titleText.implicitHeight)
+                    spacing: Globals.geometry.spacing.sm
+
+                    BaseIcon {
+                        icon: "heart"
+                        size: Globals.typography.icon.sm
+                        color: Globals.colors.muted
+                        visible: root.isKnown
+                    }
+
+                    BaseIcon {
+                        icon: "lock"
+                        size: Globals.typography.icon.sm
+                        color: Globals.colors.muted
+                        visible: deviceType === "wifi" && root.isSecured
+                    }
+
+                    // One box for the trailing device icon. The signal arcs only
+                    // span 17 of their 24, so a Lucide glyph at the full box size
+                    // reads bigger than the wifi one — the glyph sits at icon.md
+                    // inside the same box to land on the same optical size.
+                    Item {
+                        Layout.preferredWidth: badges.trailingIcon
+                        Layout.preferredHeight: badges.trailingIcon
+
+                        Loader {
+                            anchors.fill: parent
+                            visible: root.glyph !== null
+                            sourceComponent: root.glyph
+                        }
+
+                        BaseIcon {
+                            anchors.centerIn: parent
+                            visible: root.glyph === null
+                            icon: root.iconName
+                            size: Globals.typography.icon.md
+                            color: (root.isConnected || root.deviceType === "peripheral") ? Globals.colors.primary : Globals.colors.text
+                            Behavior on color { BaseMotion { } }
+                        }
                     }
                 }
             }
