@@ -30,6 +30,21 @@ BaseContainer {
 
     property int focusIndex: -1
 
+    // Volume row state: the icon toggles the slider between output and input.
+    property string volumeSource: "output"
+    readonly property bool volumeInputActive: root.volumeSource === "input"
+    readonly property bool volumeMuted: root.volumeInputActive ? Audio.inputMuted : Audio.muted
+
+    function _setActiveVolume(val) {
+        if (root.volumeInputActive) Audio.setInputVolume(val);
+        else Audio.setVolume(val);
+    }
+
+    function _toggleActiveMute() {
+        if (root.volumeInputActive) Audio.toggleInputMute();
+        else Audio.toggleMute();
+    }
+
     function opening() {
         outputDropdown.open = false;
         inputDropdown.open = false;
@@ -269,28 +284,96 @@ BaseContainer {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Globals.geometry.spacing.md
+    component SourceIcon: Item {
+        id: sourceIcon
 
-        BaseText {
-            Layout.fillWidth: true
-            text: "EQUALIZER"
-            color: Globals.colors.muted
-            pixelSize: Globals.typography.size.md
-            weight: Globals.typography.weight.demi
-            font.letterSpacing: 1.6 * Globals.shellScale
+        property string primaryIcon: ""
+        property string secondaryIcon: ""
+        property bool secondary: false
+        property int size: Globals.typography.icon.md
+        property color color: Globals.colors.text
+        property bool muted: false
+
+        signal clicked()
+        signal rightClicked()
+
+        implicitWidth: size
+        implicitHeight: size
+
+        opacity: muted ? 0.6 : 1.0
+        Behavior on opacity { BaseMotion { } }
+
+        BaseIcon {
+            anchors.centerIn: parent
+            width: sourceIcon.size
+            height: sourceIcon.size
+            icon: sourceIcon.primaryIcon
+            size: sourceIcon.size
+            color: sourceIcon.color
+            opacity: sourceIcon.secondary ? 0 : 1
+            scale: sourceIcon.secondary ? 0.8 : 1.0
+            Behavior on opacity { BaseMotion { } }
+            Behavior on scale { BaseMotion { } }
         }
 
-        BaseSwitch {
-            checked: Equalizer.enabled
-            onToggled: {
-                Equalizer.setEnabled(checked);
-                if (!checked) {
-                    aeqDropdown.open = false;
-                    root.focusIndex = -1;
-                }
+        BaseIcon {
+            anchors.centerIn: parent
+            width: sourceIcon.size
+            height: sourceIcon.size
+            icon: sourceIcon.secondaryIcon
+            size: sourceIcon.size
+            color: sourceIcon.color
+            opacity: sourceIcon.secondary ? 1 : 0
+            scale: sourceIcon.secondary ? 1.0 : 0.8
+            Behavior on opacity { BaseMotion { } }
+            Behavior on scale { BaseMotion { } }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            anchors.margins: -Globals.geometry.spacing.xs
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: (mouse) => {
+                if (mouse.button === Qt.RightButton)
+                    sourceIcon.rightClicked();
+                else
+                    sourceIcon.clicked();
             }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.leftMargin: Globals.geometry.spacing.sm
+        spacing: Globals.geometry.spacing.md
+
+        SourceIcon {
+            Layout.alignment: Qt.AlignVCenter
+            size: Globals.typography.icon.md
+            muted: root.volumeMuted
+            secondary: root.volumeInputActive
+            primaryIcon: Audio.muted ? "volume-off" : "volume-2"
+            secondaryIcon: Audio.inputMuted ? "mic-off" : "mic"
+            onClicked: root.volumeSource = root.volumeInputActive ? "output" : "input"
+            onRightClicked: root._toggleActiveMute()
+        }
+
+        BaseSlider {
+            id: volumeSlider
+
+            Layout.fillWidth: true
+            stepSize: 0.01
+            muted: root.volumeMuted
+
+            Binding on value {
+                value: root.volumeInputActive ? Audio.inputVolume : Audio.volume
+                when: !volumeSlider.pressed
+                restoreMode: Binding.RestoreBinding
+            }
+            onValueChangedByUser: root._setActiveVolume(value)
+            onRightClicked: root._toggleActiveMute()
         }
     }
 
@@ -358,6 +441,38 @@ BaseContainer {
                     root.forceActiveFocus();
                 }
                 root._restoreFocus();
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Globals.geometry.spacing.md
+
+        BaseIcon {
+            Layout.alignment: Qt.AlignVCenter
+            icon: Equalizer.enabled ? "audio-lines" : "audio-lines-off"
+            size: Globals.typography.icon.md
+            color: Globals.colors.muted
+        }
+
+        BaseText {
+            Layout.fillWidth: true
+            text: "EQUALIZER"
+            color: Globals.colors.muted
+            pixelSize: Globals.typography.size.md
+            weight: Globals.typography.weight.demi
+            font.letterSpacing: 1.6 * Globals.shellScale
+        }
+
+        BaseSwitch {
+            checked: Equalizer.enabled
+            onToggled: {
+                Equalizer.setEnabled(checked);
+                if (!checked) {
+                    aeqDropdown.open = false;
+                    root.focusIndex = -1;
+                }
             }
         }
     }

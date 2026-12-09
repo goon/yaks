@@ -11,9 +11,9 @@ SettingsPage {
     }
 
     // The SettingsGroup draws its own row indicators; the menu-level
-    // indicator only follows the mixer sliders.
+    // indicator only follows the brightness slider.
     function _hoverPredicate() {
-        if (mixerItem.hoveredSlider) return mixerItem.hoveredSlider;
+        if (displaySlider.hovered) return displaySlider;
         return null;
     }
 
@@ -28,8 +28,8 @@ SettingsPage {
     ColumnLayout {
         id: mainCol
         Layout.fillWidth: true
-        // The option group and the mixer below are separate blocks with
-        // the separator's margins between them, so the blocks touch.
+        // The option group and the brightness slider below are separate
+        // blocks with the separator's margins between them, so the blocks touch.
         spacing: 0
 
         SettingsGroup {
@@ -199,159 +199,22 @@ SettingsPage {
             Layout.bottomMargin: Globals.geometry.spacing.md
         }
 
-        Item {
-            id: mixerItem
+        BaseSlider {
+            id: displaySlider
 
             Layout.fillWidth: true
-            implicitHeight: mixerCol.implicitHeight
+            Layout.leftMargin: Globals.geometry.spacing.sm
+            iconSize: Globals.typography.icon.md
+            iconGap: Globals.geometry.spacing.md
+            icon: "sun"
+            stepSize: 0.01
 
-            property string source: "output"
-
-            readonly property bool inputActive: mixerItem.source === "input"
-            readonly property bool activeMuted: mixerItem.inputActive ? Audio.inputMuted : Audio.muted
-
-            readonly property Item hoveredSlider: {
-                if (audioSlider.hovered) return audioSlider;
-                if (displaySlider.hovered) return displaySlider;
-                return null;
+            Binding on value {
+                value: Display.brightness
+                when: !displaySlider.pressed
+                restoreMode: Binding.RestoreBinding
             }
-
-            function _setActiveVolume(val) {
-                if (mixerItem.inputActive) Audio.setInputVolume(val);
-                else Audio.setVolume(val);
-            }
-
-            function _toggleActiveMute() {
-                if (mixerItem.inputActive) Audio.toggleInputMute();
-                else Audio.toggleMute();
-            }
-
-            component SourceIcon: Item {
-                id: sourceIcon
-
-                property string primaryIcon: ""
-                property string secondaryIcon: ""
-                property bool secondary: false
-                property int size: Globals.typography.icon.md
-                property color color: Globals.colors.text
-                property bool muted: false
-
-                signal clicked()
-                signal rightClicked()
-
-                implicitWidth: size
-                implicitHeight: size
-
-                opacity: muted ? 0.6 : 1.0
-                Behavior on opacity { BaseMotion { } }
-
-                BaseIcon {
-                    anchors.centerIn: parent
-                    width: sourceIcon.size
-                    height: sourceIcon.size
-                    icon: sourceIcon.primaryIcon
-                    size: sourceIcon.size
-                    color: sourceIcon.color
-                    opacity: sourceIcon.secondary ? 0 : 1
-                    scale: sourceIcon.secondary ? 0.8 : 1.0
-                    Behavior on opacity { BaseMotion { } }
-                    Behavior on scale { BaseMotion { } }
-                }
-
-                BaseIcon {
-                    anchors.centerIn: parent
-                    width: sourceIcon.size
-                    height: sourceIcon.size
-                    icon: sourceIcon.secondaryIcon
-                    size: sourceIcon.size
-                    color: sourceIcon.color
-                    opacity: sourceIcon.secondary ? 1 : 0
-                    scale: sourceIcon.secondary ? 1.0 : 0.8
-                    Behavior on opacity { BaseMotion { } }
-                    Behavior on scale { BaseMotion { } }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -Globals.geometry.spacing.xs
-                    hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: (mouse) => {
-                        if (mouse.button === Qt.RightButton)
-                            sourceIcon.rightClicked();
-                        else
-                            sourceIcon.clicked();
-                    }
-                }
-            }
-
-            ColumnLayout {
-                id: mixerCol
-                anchors.fill: parent
-                // The two separators own all the air in this block, so the
-                // sliders touch and both get the same step either side. A gap
-                // here would only ever land under the top row and push it
-                // high against the rule above.
-                spacing: 0
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Globals.geometry.spacing.sm
-                    spacing: Globals.geometry.spacing.md
-
-                    SourceIcon {
-                        Layout.alignment: Qt.AlignVCenter
-                        size: Globals.typography.icon.md
-                        muted: mixerItem.activeMuted
-                        secondary: mixerItem.inputActive
-                        primaryIcon: Audio.muted ? "volume-off" : "volume-2"
-                        secondaryIcon: Audio.inputMuted ? "mic-off" : "mic"
-                        onClicked: mixerItem.source = mixerItem.inputActive ? "output" : "input"
-                        onRightClicked: mixerItem._toggleActiveMute()
-                    }
-
-                    BaseSlider {
-                        id: audioSlider
-
-                        Layout.fillWidth: true
-                        stepSize: 0.01
-                        muted: mixerItem.activeMuted
-
-                        Binding on value {
-                            value: mixerItem.inputActive ? Audio.inputVolume : Audio.volume
-                            when: !audioSlider.pressed
-                            restoreMode: Binding.RestoreBinding
-                        }
-                        onValueChangedByUser: mixerItem._setActiveVolume(value)
-                        onRightClicked: mixerItem._toggleActiveMute()
-                    }
-                }
-
-                BaseSeparator {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Globals.geometry.spacing.md
-                    Layout.bottomMargin: Globals.geometry.spacing.md
-                }
-
-                BaseSlider {
-                    id: displaySlider
-
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Globals.geometry.spacing.sm
-                    iconSize: Globals.typography.icon.md
-                    iconGap: Globals.geometry.spacing.md
-                    icon: "sun"
-                    stepSize: 0.01
-
-                    Binding on value {
-                        value: Display.brightness
-                        when: !displaySlider.pressed
-                        restoreMode: Binding.RestoreBinding
-                    }
-                    onValueChangedByUser: Display.setBrightness(value)
-                }
-            }
+            onValueChangedByUser: Display.setBrightness(value)
         }
 
     }
