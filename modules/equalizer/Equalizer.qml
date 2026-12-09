@@ -46,16 +46,14 @@ BaseContainer {
     }
 
     function opening() {
-        outputDropdown.open = false;
-        inputDropdown.open = false;
+        deviceDropdown.open = false;
         aeqDropdown.open = false;
         root.focusIndex = -1;
     }
 
     onRightClicked: {
-        if (outputDropdown.open || inputDropdown.open || aeqDropdown.open) {
-            outputDropdown.open = false;
-            inputDropdown.open = false;
+        if (deviceDropdown.open || aeqDropdown.open) {
+            deviceDropdown.open = false;
             aeqDropdown.open = false;
         } else {
             Modules.closeAll();
@@ -63,15 +61,14 @@ BaseContainer {
     }
 
     function _restoreFocus() {
-        if (!outputDropdown.open && !inputDropdown.open && !aeqDropdown.open)
+        if (!deviceDropdown.open && !aeqDropdown.open)
             Qt.callLater(function() { root.forceActiveFocus(); });
     }
 
     /** Menus own the arrows while open; otherwise the bands do. */
     function handleKey(event) {
-        const dd = outputDropdown.open ? outputDropdown
-                 : (inputDropdown.open ? inputDropdown
-                 : (aeqDropdown.open ? aeqDropdown : null));
+        const dd = deviceDropdown.open ? deviceDropdown
+                 : (aeqDropdown.open ? aeqDropdown : null);
         if (dd) {
             if (event.key === Qt.Key_Escape) {
                 dd.close();
@@ -348,99 +345,69 @@ BaseContainer {
         Layout.fillWidth: true
         Layout.leftMargin: Globals.geometry.spacing.sm
         spacing: Globals.geometry.spacing.md
+        z: 21
 
         SourceIcon {
             Layout.alignment: Qt.AlignVCenter
-            size: Globals.typography.icon.md
+            // Icon fills the height of the slider + dropdown stack beside it.
+            size: volumeSlider.implicitHeight + Globals.geometry.spacing.md + deviceDropdown.implicitHeight
             muted: root.volumeMuted
             secondary: root.volumeInputActive
             primaryIcon: Audio.muted ? "volume-off" : "volume-2"
             secondaryIcon: Audio.inputMuted ? "mic-off" : "mic"
-            onClicked: root.volumeSource = root.volumeInputActive ? "output" : "input"
+            onClicked: {
+                root.volumeSource = root.volumeInputActive ? "output" : "input";
+                deviceDropdown.open = false;
+            }
             onRightClicked: root._toggleActiveMute()
         }
 
-        BaseSlider {
-            id: volumeSlider
-
+        ColumnLayout {
             Layout.fillWidth: true
-            stepSize: 0.01
-            muted: root.volumeMuted
+            spacing: Globals.geometry.spacing.md
 
-            Binding on value {
-                value: root.volumeInputActive ? Audio.inputVolume : Audio.volume
-                when: !volumeSlider.pressed
-                restoreMode: Binding.RestoreBinding
-            }
-            onValueChangedByUser: root._setActiveVolume(value)
-            onRightClicked: root._toggleActiveMute()
-        }
-    }
+            BaseSlider {
+                id: volumeSlider
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Globals.geometry.spacing.md
-        z: 21
+                Layout.fillWidth: true
+                stepSize: 0.01
+                muted: root.volumeMuted
 
-        BaseText {
-            text: "OUTPUT"
-            Layout.preferredWidth: 60 * Globals.shellScale
-            color: Globals.colors.faint
-            pixelSize: Globals.typography.size.xs
-            weight: Globals.typography.weight.demi
-            font.letterSpacing: 1.6 * Globals.shellScale
-        }
-
-        BaseDropdown {
-            id: outputDropdown
-
-            Layout.fillWidth: true
-            fieldHeight: 34 * Globals.shellScale
-            model: Equalizer.outputSinks
-            value: Equalizer.sink
-            placeholder: "No output"
-            onPicked: (node) => Equalizer.setSink(node)
-            onOpenChanged: {
-                if (open) {
-                    inputDropdown.open = false;
-                    aeqDropdown.open = false;
-                    root.forceActiveFocus();
+                Binding on value {
+                    value: root.volumeInputActive ? Audio.inputVolume : Audio.volume
+                    when: !volumeSlider.pressed
+                    restoreMode: Binding.RestoreBinding
                 }
-                root._restoreFocus();
+                onValueChangedByUser: root._setActiveVolume(value)
+                onRightClicked: root._toggleActiveMute()
             }
-        }
-    }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Globals.geometry.spacing.md
-        z: 20
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Globals.geometry.spacing.md
 
-        BaseText {
-            text: "INPUT"
-            Layout.preferredWidth: 60 * Globals.shellScale
-            color: Globals.colors.faint
-            pixelSize: Globals.typography.size.xs
-            weight: Globals.typography.weight.demi
-            font.letterSpacing: 1.6 * Globals.shellScale
-        }
+                BaseDropdown {
+                    id: deviceDropdown
 
-        BaseDropdown {
-            id: inputDropdown
-
-            Layout.fillWidth: true
-            fieldHeight: 34 * Globals.shellScale
-            model: Equalizer.inputSources
-            value: Equalizer.source
-            placeholder: "No input"
-            onPicked: (node) => Equalizer.setSource(node)
-            onOpenChanged: {
-                if (open) {
-                    outputDropdown.open = false;
-                    aeqDropdown.open = false;
-                    root.forceActiveFocus();
+                    Layout.fillWidth: true
+                    fieldHeight: 34 * Globals.shellScale
+                    model: root.volumeInputActive ? Equalizer.inputSources : Equalizer.outputSinks
+                    value: root.volumeInputActive ? Equalizer.source : Equalizer.sink
+                    placeholder: root.volumeInputActive ? "No input" : "No output"
+                    onPicked: (node) => {
+                        if (root.volumeInputActive)
+                            Equalizer.setSource(node);
+                        else
+                            Equalizer.setSink(node);
+                    }
+                    onOpenChanged: {
+                        if (open) {
+                            aeqDropdown.open = false;
+                            root.forceActiveFocus();
+                        }
+                        root._restoreFocus();
+                    }
                 }
-                root._restoreFocus();
             }
         }
     }
@@ -586,8 +553,7 @@ BaseContainer {
                     onCleared: Equalizer.clearAeq()
                     onOpenChanged: {
                         if (open) {
-                            outputDropdown.open = false;
-                            inputDropdown.open = false;
+                            deviceDropdown.open = false;
                             Equalizer.loadAeqIndex();
                         }
                         root._restoreFocus();
