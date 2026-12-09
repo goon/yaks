@@ -291,6 +291,8 @@ BaseContainer {
         property color color: Globals.colors.text
         property bool muted: false
 
+        readonly property real glyphSize: sourceIcon.size - Globals.geometry.spacing.md * 2
+
         signal clicked()
         signal rightClicked()
 
@@ -300,12 +302,21 @@ BaseContainer {
         opacity: muted ? 0.6 : 1.0
         Behavior on opacity { BaseMotion { } }
 
+        Rectangle {
+            anchors.fill: parent
+            radius: Globals.shape.sm
+            color: iconMouse.containsMouse ? Globals.colors.hover : "transparent"
+            border.width: Globals.geometry.borderWidth.hair
+            border.color: Globals.colors.border
+            Behavior on color { ColorAnimation { duration: Globals.motion.hover } }
+        }
+
         BaseIcon {
             anchors.centerIn: parent
-            width: sourceIcon.size
-            height: sourceIcon.size
+            width: sourceIcon.glyphSize
+            height: sourceIcon.glyphSize
             icon: sourceIcon.primaryIcon
-            size: sourceIcon.size
+            size: sourceIcon.glyphSize
             color: sourceIcon.color
             opacity: sourceIcon.secondary ? 0 : 1
             scale: sourceIcon.secondary ? 0.8 : 1.0
@@ -315,10 +326,10 @@ BaseContainer {
 
         BaseIcon {
             anchors.centerIn: parent
-            width: sourceIcon.size
-            height: sourceIcon.size
+            width: sourceIcon.glyphSize
+            height: sourceIcon.glyphSize
             icon: sourceIcon.secondaryIcon
-            size: sourceIcon.size
+            size: sourceIcon.glyphSize
             color: sourceIcon.color
             opacity: sourceIcon.secondary ? 1 : 0
             scale: sourceIcon.secondary ? 1.0 : 0.8
@@ -327,6 +338,8 @@ BaseContainer {
         }
 
         MouseArea {
+            id: iconMouse
+
             anchors.fill: parent
             anchors.margins: -Globals.geometry.spacing.xs
             hoverEnabled: true
@@ -410,6 +423,10 @@ BaseContainer {
                 }
             }
         }
+    }
+
+    BaseSeparator {
+        Layout.fillWidth: true
     }
 
     RowLayout {
