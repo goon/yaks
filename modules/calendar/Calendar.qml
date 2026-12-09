@@ -163,7 +163,7 @@ BaseContainer {
                         // Half a step per side, so neighbouring cells leave a
                         // spacing.xs gap instead of their boxes touching.
                         anchors.margins: Globals.geometry.spacing.xs / 2
-                        radius: Globals.innerRadius(Globals.geometry.spacing.sm)
+                        radius: Globals.shape.sm
                         color: Globals.colors.hover
                         visible: cellHover.hovered
 
@@ -173,7 +173,7 @@ BaseContainer {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: Globals.geometry.spacing.xs / 2
-                        radius: Globals.innerRadius(Globals.geometry.spacing.sm)
+                        radius: Globals.shape.sm
                         color: "transparent"
                         border.color: Globals.colors.primary
                         border.width: Globals.geometry.borderWidth.hair

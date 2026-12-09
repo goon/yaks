@@ -78,7 +78,7 @@ BaseContainer {
                         anchors.centerIn: parent
                         width: 36
                         height: 36
-                        radius: Globals.geometry.radius
+                        radius: Globals.shape.md
                         color: Globals.colors.tint
                         visible: symbolIcon.icon !== ""
                         z: 10

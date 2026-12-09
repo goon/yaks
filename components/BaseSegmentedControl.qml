@@ -15,7 +15,7 @@ Rectangle {
     color: Globals.colors.well
     border.width: Globals.geometry.borderWidth.hair
     border.color: Globals.colors.hair
-    radius: Globals.innerRadius(Globals.geometry.spacing.sm)
+    radius: Globals.shape.sm
 
     implicitHeight: 36 * Globals.shellScale
     implicitWidth: rowLayout.implicitWidth + (padding * 2)
@@ -30,7 +30,7 @@ Rectangle {
         id: slidingIndicator
         y: root.padding
         height: root.height - (root.padding * 2)
-        radius: Globals.innerRadius(Globals.geometry.spacing.sm) - root.padding
+        radius: Globals.shape.nested(Globals.shape.sm, root.padding)
         color: Globals.colors.tint
         border.width: Globals.geometry.borderWidth.hair
         border.color: Globals.colors.primary
@@ -67,7 +67,7 @@ Rectangle {
                 property bool isSelected: root.currentValue === (modelData[root.valueRole] !== undefined ? modelData[root.valueRole] : modelData)
                 readonly property bool hovered: mouseArea.containsMouse
 
-                radius: Globals.innerRadius(Globals.geometry.spacing.sm) - root.padding
+                radius: Globals.shape.nested(Globals.shape.sm, root.padding)
                 color: "transparent"
 
                 onIsSelectedChanged: {

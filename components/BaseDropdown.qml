@@ -120,7 +120,7 @@ Item {
 
         width: parent.width
         height: root.fieldHeight
-        radius: Globals.innerRadius(Globals.geometry.spacing.sm)
+        radius: Globals.shape.sm
         color: root.open ? Globals.colors.tint
              : (fieldHover.hovered ? Globals.colors.hover : "transparent")
         border.width: Globals.geometry.borderWidth.hair
@@ -139,7 +139,7 @@ Item {
             opacity: root.searchable && root.open ? 0 : 1
             Behavior on opacity { BaseMotion { duration: Globals.motion.hover } }
             anchors.left: parent.left
-            anchors.leftMargin: Globals.geometry.spacing.sm
+            anchors.leftMargin: Globals.geometry.spacing.md
             anchors.right: clearBox.visible ? clearBox.left
                          : (root.showChevron ? chevron.left : parent.right)
             anchors.rightMargin: Globals.geometry.spacing.sm
@@ -157,7 +157,7 @@ Item {
 
             visible: root.showChevron
             anchors.right: parent.right
-            anchors.rightMargin: Globals.geometry.spacing.sm
+            anchors.rightMargin: Globals.geometry.spacing.md
             anchors.verticalCenter: parent.verticalCenter
             icon: root.open ? "chevron-up" : "chevron-down"
             size: Globals.typography.icon.md
@@ -174,6 +174,7 @@ Item {
             id: searchInput
 
             visible: root.searchable && root.open
+            leftPadding: Globals.geometry.spacing.md
             anchors.left: parent.left
             anchors.right: clearBox.visible ? clearBox.left
                          : (root.showChevron ? chevron.left : parent.right)
@@ -189,7 +190,8 @@ Item {
 
             visible: root.clearable && root.currentLabel.length > 0
             anchors.right: root.showChevron ? chevron.left : parent.right
-            anchors.rightMargin: Globals.geometry.spacing.xs
+            anchors.rightMargin: root.showChevron ? Globals.geometry.spacing.xs
+                                                 : Globals.geometry.spacing.md
             anchors.verticalCenter: parent.verticalCenter
             width: 20 * Globals.shellScale
             height: parent.height
@@ -245,7 +247,7 @@ Item {
             id: panel
 
             anchors.fill: parent
-            radius: Globals.innerRadius(Globals.geometry.spacing.md)
+            radius: Globals.shape.md
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Globals.colors.raised }
                 GradientStop { position: 1.0; color: Globals.colors.surface }
@@ -282,7 +284,7 @@ Item {
 
                             width: ListView.view ? ListView.view.width : 0
                             height: root._rowH
-                            radius: Globals.innerRadius(Globals.geometry.spacing.xs)
+                            radius: Globals.shape.sm
                             color: row.active ? Globals.colors.tint
                                  : (rowHover.hovered ? Globals.colors.hover : "transparent")
 

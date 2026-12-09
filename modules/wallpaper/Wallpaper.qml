@@ -27,7 +27,7 @@ FocusScope {
         Rectangle {
             id: mask
             anchors.fill: parent
-            radius: Globals.geometry.radius
+            radius: Globals.shape.lg
             visible: false
             layer.enabled: true
             color: Globals.colors.text

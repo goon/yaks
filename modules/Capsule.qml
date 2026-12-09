@@ -222,7 +222,7 @@ PanelWindow {
 
         border.color: Preferences.globals.capsuleOutline ? Globals.colors.outline : "transparent"
         border.width: Preferences.globals.capsuleOutline ? Globals.geometry.borderWidth.hair : 0
-        radius: Globals.geometry.radius
+        radius: Globals.shape.lg
         clip: true
 
         layer.enabled: Preferences.globals.shadow

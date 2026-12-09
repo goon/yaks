@@ -78,14 +78,6 @@ QtObject {
     // ── GEOMETRY TOKENS ──────────────────────────────────────────────────
 
     readonly property QtObject geometry: QtObject {
-        readonly property QtObject rounding: QtObject {
-            readonly property int sharp: 8
-            readonly property int soft: 16
-            readonly property int round: 26
-        }
-
-        readonly property int radius: (rounding[Preferences.globals.rounding] || rounding.round) * root.shellScale
-
         readonly property QtObject spacing: QtObject {
             readonly property int xs: 4 * root.shellScale
             readonly property int sm: 8 * root.shellScale
@@ -102,11 +94,35 @@ QtObject {
         }
     }
 
-    // The radius of a control nested one step inside another. Takes the gap
-    // between the two rather than the gap itself, so it tracks the scale.
-    function innerRadius(step) {
-        return root.geometry.radius === 0
-            ? 0 : Math.max(4 * root.shellScale, root.geometry.radius - step);
+    // ── SHAPE TOKENS ────────────────────────────────────────────────────
+    // Corner radius is a role, not a derivation: presets swap the whole
+    // scale and components bind by role, so no preset can turn a control
+    // into a pill.
+    //
+    //   sm — inline controls (buttons, fields, rows, segments, cells)
+    //   md — raised/floating surfaces (menus, icon tiles, wallpaper tiles)
+    //   lg — outer shells (capsule, wallpaper mask)
+    //
+    // Ratios keep sm under 40% and md under 45% of the shortest side.
+    // Pills and circles use height / 2 and are preset-independent.
+    readonly property QtObject shape: QtObject {
+        readonly property var _scale: ({
+            sharp: { sm: 4,  md: 6,  lg: 8  },
+            soft:  { sm: 8,  md: 12, lg: 16 },
+            round: { sm: 10, md: 16, lg: 26 }
+        })
+        readonly property var _steps: _scale[Preferences.globals.rounding] || _scale.round
+
+        readonly property int sm: _steps.sm * root.shellScale
+        readonly property int md: _steps.md * root.shellScale
+        readonly property int lg: _steps.lg * root.shellScale
+
+        // Concentric child radius, e.g. the segmented-control indicator.
+        // Only for a child inset from the same corner by `inset`; an
+        // independent control takes its own step.
+        function nested(outer, inset) {
+            return Math.max(0, outer - inset);
+        }
     }
 
     // ── DIMENSIONS ──────────────────────────────────────────────────────

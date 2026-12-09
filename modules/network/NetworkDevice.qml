@@ -39,7 +39,7 @@ Item {
         // Sized to the row, which is already taller than its text, so the tile
         // never reaches into the list gap above or below.
         anchors.fill: parent
-        radius: Globals.innerRadius(Globals.geometry.spacing.sm)
+        radius: Globals.shape.sm
         // The tile only shows under the pointer (or while the password drawer is
         // open, so the input never sits on a bare background).
         color: Globals.colors.hover

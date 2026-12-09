@@ -139,7 +139,7 @@ FocusScope {
             readonly property bool focused: index === root.currentIndex
             readonly property real bright: root.slotLerp(root.slotBright, ao)
             readonly property real sat:    root.slotLerp(root.slotSat, ao)
-            readonly property real corner:  (8 + 2 * Math.max(0, 1 - ao)) * root.s
+            readonly property real corner: Globals.shape.md + 2 * Math.max(0, 1 - ao) * root.s
             readonly property real edgeFade: {
                 var gap = Math.min(x, root.width - (x + width));
                 return Math.max(0, Math.min(1, gap / root.edgeFadeWidth));
@@ -235,8 +235,8 @@ FocusScope {
                 }
             }
 
-            // Hairline outline on every tile, as on Ukishima's: the strip reads
-            // as a set of cards rather than a photo smear. A sibling of the
+            // Hairline outline on every tile: the strip reads as a set of
+            // cards rather than a photo smear. A sibling of the
             // ClippingRectangle, not a child — the clip would shave the
             // hairline off at the corners.
             Rectangle {

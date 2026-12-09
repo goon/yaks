@@ -27,7 +27,7 @@ Rectangle {
     // ── SIGNALS ───────────────────────────────────────────────────────
     signal clicked()
 
-    radius: Globals.innerRadius(Globals.geometry.spacing.sm)
+    radius: Globals.shape.sm
     color: "transparent"
     
     implicitWidth: childrenLayout.implicitWidth + (root.paddingHorizontal * 2)
