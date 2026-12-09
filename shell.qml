@@ -8,6 +8,7 @@ ShellRoot {
     property var _display: Display
     property var _peripherals: Peripherals
     property var _notifications: Notifications
+    property var _equalizer: Equalizer
 
     objectName: "shellRoot"
 
@@ -28,6 +29,11 @@ ShellRoot {
     IpcHandler {
         function toggle() { Modules.toggleModule("wallpaper"); }
         target: "wallpaper"
+    }
+
+    IpcHandler {
+        function toggle() { Modules.toggleModule("equalizer"); }
+        target: "equalizer"
     }
 
     IpcHandler {

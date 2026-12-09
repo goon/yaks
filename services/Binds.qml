@@ -18,9 +18,11 @@ QtObject {
             handleLauncherKey(event, item);
         } else if (module === "wallpaper") {
             handleWallpaperKey(event, item);
+        } else if (module === "equalizer" && item && item.handleKey) {
+            item.handleKey(event);
         }
 
-        if (event.key === Qt.Key_Escape) {
+        if (event.key === Qt.Key_Escape && !event.accepted) {
             Modules.closeAll();
             event.accepted = true;
         }

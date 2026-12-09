@@ -9,6 +9,7 @@ singleton Binds services/Binds.qml
 singleton Bluetooth services/Bluetooth.qml
 singleton Compositor services/Compositor.qml
 singleton Display services/Display.qml
+singleton Equalizer services/Equalizer.qml
 singleton Launcher services/Launcher.qml
 singleton Modules services/Modules.qml
 singleton Network services/Network.qml
@@ -24,6 +25,7 @@ singleton Weather services/Weather.qml
 # Components
 BaseButton components/BaseButton.qml
 BaseContainer components/BaseContainer.qml
+BaseDropdown components/BaseDropdown.qml
 BaseHeader components/BaseHeader.qml
 BaseHold components/BaseHold.qml
 BaseIcon components/BaseIcon.qml
