@@ -94,11 +94,19 @@ PanelWindow {
     readonly property string mode: Modules.activeModuleName !== "" ? shown : "rest"
 
     readonly property bool isCapsuleMorphed: mode !== "rest"
-        || capsule.height > normalCapsuleHeight + 1
-        || phase === Capsule.Phase.MorphClose
+        || phase !== Capsule.Phase.Rest
 
     readonly property bool isToast: Modules.moduleKind(shown) === "toast"
     readonly property bool grabsFocus: mode !== "rest" && Modules.moduleKind(shown) === "popout"
+
+    // Rest-face reveal: a wing past the bar's right edge, hover-latched and
+    // owned by this window.
+    property bool statusWingOpen: false
+    readonly property bool restFace: mode === "rest" && phase === Capsule.Phase.Rest
+    // The bar is only centered while a popout is returning to rest; every other
+    // phase keeps it pinned to the screen edge so reveals never move it.
+    readonly property bool _barCentered: phase === Capsule.Phase.FadeOutClose
+        || phase === Capsule.Phase.MorphClose
 
     // ── GEOMETRY ──────────────────────────────────────────────────────
     readonly property real capsulePad: Globals.geometry.spacing.xl
@@ -112,24 +120,44 @@ PanelWindow {
         ? Preferences.bar.marginTop
         : (capsuleRoot.height - normalCapsuleHeight - Preferences.bar.marginTop)
 
+    // The wing adds to the rest target; the bar itself never grows.
+    readonly property real statusWingWidth: statusWing.implicitWidth
+
+    // While a fresh module measures, targets hold at the geometry captured
+    // in _startLoad so the morph runs once, to the measured size, instead of
+    // chasing the registry estimate.
+    property real _holdWidth: 0
+    property real _holdHeight: 0
+    property real _holdX: 0
+    property real _holdY: 0
+    readonly property bool _measuringFresh: pending !== "" && !nextItem && !currentItem
+
     // Final target size for the capsule. The next loader wins when it exists
     // (transition in progress); otherwise fall back to the current loader or
     // the registry estimate.
-    readonly property real targetCapsuleWidth: mode === "rest" ? normalCapsuleWidth
+    readonly property real targetCapsuleWidth: _measuringFresh ? _holdWidth
+        : mode === "rest"
+        ? normalCapsuleWidth + (statusWingOpen ? statusWingWidth : 0)
         : (nextItem ? (nextItem.implicitWidth || 0) + totalWidthPadding
                     : (currentItem ? (currentItem.implicitWidth || 0) + totalWidthPadding
                                    : Modules.expectedWidth(shown)))
-    readonly property real targetCapsuleHeight: mode === "rest" ? normalCapsuleHeight
+    readonly property real targetCapsuleHeight: _measuringFresh ? _holdHeight
+        : mode === "rest"
+        ? normalCapsuleHeight
         : (nextItem ? (nextItem.implicitHeight || 0) + totalHeightPadding
                     : (currentItem ? (currentItem.implicitHeight || 0) + totalHeightPadding
                                    : Modules.expectedHeight(shown)))
 
-    readonly property real targetCapsuleX: (capsuleRoot.width - targetCapsuleWidth) / 2
-    readonly property real targetCapsuleY: mode === "rest"
-        ? normalCapsuleY
-        : (Preferences.bar.position === "top"
-            ? Preferences.bar.marginTop
-            : capsuleRoot.height - targetCapsuleHeight - Preferences.bar.marginTop)
+    // At rest the left edge is pinned so the wing can grow rightward without
+    // shifting the bar; popouts stay centered.
+    readonly property real targetCapsuleX: _measuringFresh ? _holdX
+        : mode === "rest"
+        ? normalCapsuleX
+        : (capsuleRoot.width - targetCapsuleWidth) / 2
+    readonly property real targetCapsuleY: _measuringFresh ? _holdY
+        : Preferences.bar.position === "top"
+        ? Preferences.bar.marginTop
+        : capsuleRoot.height - targetCapsuleHeight - Preferences.bar.marginTop
 
     // ── GRADIENT BAND ─────────────────────────────────────────────────
     readonly property real _gradientBand: Preferences.bar.height
@@ -141,6 +169,10 @@ PanelWindow {
     mask: {
         if (capsuleRoot.isCapsuleMorphed && !capsuleRoot.isToast)
             return null;
+        // At rest the wing morphs toward its target; the input region is the
+        // target from the first frame so the pointer can outrun the visual edge.
+        if (capsuleRoot.phase === Capsule.Phase.Rest)
+            return capsuleRegion;
         if (!capsuleRoot.isSettled)
             return unionRegion;
         return capsuleRegion;
@@ -234,12 +266,16 @@ PanelWindow {
             shadowVerticalOffset: 2.5 * Globals.shellScale
         }
 
+        // Geometry behaviours are always on once ready: targets are held
+        // continuous through every intent/phase flush, so an enabled toggle
+        // can never be the thing that makes a jump.
         Behavior on x      { enabled: capsuleRoot._ready; NumberAnimation { duration: Globals.motion.morph; easing.type: Easing.BezierSpline; easing.bezierCurve: Globals.motion.easeEmphasis } }
         Behavior on y      { enabled: capsuleRoot._ready; NumberAnimation { duration: Globals.motion.morph; easing.type: Easing.BezierSpline; easing.bezierCurve: Globals.motion.easeEmphasis } }
         Behavior on width  { enabled: capsuleRoot._ready; NumberAnimation { duration: Globals.motion.morph; easing.type: Easing.BezierSpline; easing.bezierCurve: Globals.motion.easeEmphasis } }
         Behavior on height { enabled: capsuleRoot._ready; NumberAnimation { duration: Globals.motion.morph; easing.type: Easing.BezierSpline; easing.bezierCurve: Globals.motion.easeEmphasis } }
 
         MouseArea {
+            id: capsuleMouse
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.NoButton
@@ -247,13 +283,66 @@ PanelWindow {
             // ── DEFAULT FACE ───────────────────────────────────────────
             Bar {
                 id: bar
-                anchors.centerIn: parent
+
+                // Pinned unless a popout is returning to rest; the reveal
+                // geometry grows around the pinned bar.
+                x: capsuleRoot._barCentered ? (parent.width - width) / 2 : 0
+                y: capsuleRoot._barCentered
+                    ? (parent.height - height) / 2
+                    : (Preferences.bar.position === "top" ? 0 : parent.height - height)
                 width: implicitWidth
                 height: implicitHeight
                 capsulePad: capsuleRoot.capsulePad
 
                 opacity: capsuleRoot._barOpacity
                 enabled: opacity > 0.01
+            }
+
+            // ── REST WING ──────────────────────────────────────────────
+            // The wing extends past the bar's right edge. It is instantiated
+            // at rest and only takes space while its hover latch is open.
+            StatusWing {
+                id: statusWing
+
+                x: bar.width
+                y: bar.y
+                width: implicitWidth
+                height: bar.height
+                capsulePad: capsuleRoot.capsulePad
+
+                visible: capsuleRoot.restFace
+                enabled: opacity > 0.01
+                opacity: capsuleRoot.statusWingOpen ? 1 : 0
+                Behavior on opacity { BaseMotion { duration: Globals.motion.hover } }
+            }
+
+            // Scoped to the trigger strip plus the wing, and invisible unless
+            // at rest, so it never sits over bar or module controls.
+            Item {
+                id: wingHoverZone
+
+                x: bar.width - capsuleRoot.capsulePad
+                y: bar.y
+                width: capsuleRoot.capsulePad
+                    + (capsuleRoot.statusWingOpen ? statusWing.implicitWidth : 0)
+                height: bar.height
+                visible: capsuleRoot.restFace
+
+                HoverHandler {
+                    blocking: false
+                    onHoveredChanged: {
+                        capsuleRoot.statusWingOpen = hovered
+                        if (!hovered)
+                            statusWing.hoveredIcon = -1
+                    }
+                    // Sole hover source over the wing: icons below this
+                    // handler never see hover themselves, so derive their
+                    // hovered index from the zone point (zone->wing is a
+                    // capsulePad x-offset, same y).
+                    onPointChanged: if (hovered)
+                        statusWing.hoveredIcon = statusWing.hitIcon(
+                            point.position.x - capsuleRoot.capsulePad, point.position.y)
+                }
             }
 
             // ── MODULE STAGE ───────────────────────────────────────────
@@ -413,6 +502,8 @@ PanelWindow {
     function _onIntentChanged() {
         const intent = Modules.activeModuleName;
 
+        if (intent !== "") statusWingOpen = false;
+
         if (intent === "") {
             _startClose();
             return;
@@ -448,8 +539,6 @@ PanelWindow {
     // ── TRANSITION STARTERS ───────────────────────────────────────────
     function _startLoad(name) {
         _stopSequences();
-        pending = name;
-        shown = name;
 
         const src = Modules.moduleSource(name);
         if (!src) {
@@ -457,6 +546,17 @@ PanelWindow {
             shown = "";
             return;
         }
+
+        // Capture the held geometry, then move pending and phase before
+        // `shown`: target bindings evaluate synchronously on each assignment
+        // and must already see the measure hold (and enabled behaviours) at
+        // every intermediate flush.
+        _holdWidth = capsule.width;
+        _holdHeight = capsule.height;
+        _holdX = capsule.x;
+        _holdY = capsule.y;
+
+        pending = name;
 
         // If we are at rest or on the way back to rest, this is an open from
         // the bar face. Otherwise it is a module-to-module swap.
@@ -467,6 +567,8 @@ PanelWindow {
         } else {
             phase = Capsule.Phase.MeasureSwap;
         }
+
+        shown = name;
 
         nextLoader.active = false;
         if (nextLoader === loaderA) {

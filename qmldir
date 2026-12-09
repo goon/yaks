@@ -48,6 +48,7 @@ Capsule modules/Capsule.qml
 
 # Bar — the island's default face (sub-components are loaded by filename)
 Bar modules/bar/Bar.qml
+StatusWing modules/bar/StatusWing.qml
 
 # Network
 NetworkDevice modules/network/NetworkDevice.qml

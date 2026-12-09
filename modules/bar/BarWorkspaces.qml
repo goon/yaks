@@ -94,7 +94,7 @@ Item {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     onClicked: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
-                            Modules.toggleSettings("Bar.qml");
+                            Modules.toggleSettings();
                         } else {
                             root.localActiveId = modelData.id;
                             syncTimer.restart();

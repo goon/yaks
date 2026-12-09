@@ -27,6 +27,16 @@ ShellRoot {
     }
 
     IpcHandler {
+        function toggle() { Modules.toggleModule("network"); }
+        target: "network"
+    }
+
+    IpcHandler {
+        function toggle() { Modules.toggleModule("bluetooth"); }
+        target: "bluetooth"
+    }
+
+    IpcHandler {
         function toggle() { Modules.toggleModule("wallpaper"); }
         target: "wallpaper"
     }

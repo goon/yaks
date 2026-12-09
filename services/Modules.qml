@@ -54,6 +54,8 @@ QtObject {
         "equalizer":     { source: "../modules/equalizer/Equalizer.qml",    width: 480, height: 490, kind: "popout", evictionTime: 5000 },
         "calendar":      { source: "../modules/calendar/Calendar.qml",     width: 320, height: 260, kind: "popout", evictionTime: 5000 },
         "forecast":      { source: "../modules/forecast/Forecast.qml",     width: 300, height: 276, kind: "popout", evictionTime: 5000 },
+        "network":       { source: "../modules/network/NetworkModule.qml",   width: 400, height: 500, kind: "popout", evictionTime: 5000 },
+        "bluetooth":     { source: "../modules/network/BluetoothModule.qml", width: 400, height: 500, kind: "popout", evictionTime: 5000 },
         // The volume toast is the bar face wearing a slider: its height tracks
         // `bar.height`, so the pre-load estimate must too or the capsule morphs
         // to 100 and then snaps back.

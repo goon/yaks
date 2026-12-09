@@ -10,84 +10,10 @@ SettingsPage {
         StackView.view.pushPage(Qt.resolvedUrl(name), name);
     }
 
-    // The Network row uses the signal-aware device glyph at full strength
-    // rather than a Lucide string icon.
-    Component {
-        id: fullNetworkGlyph
-
-        NetworkGlyph {
-            level: 1
-            implicitWidth: 22 * Globals.shellScale
-            implicitHeight: 22 * Globals.shellScale
-        }
-    }
-
-    // Silence glyph: the bell ↔ bell-off rotate/morph from the old
-    // notification block, so the settings row keeps its animation.
-    Component {
-        id: dndGlyph
-
-        Item {
-            implicitWidth: 22 * Globals.shellScale
-            implicitHeight: 22 * Globals.shellScale
-
-            readonly property bool dnd: Preferences.notifications.mode === 1
-
-            BaseIcon {
-                anchors.centerIn: parent
-                icon: "bell"
-                size: Globals.typography.icon.md
-                color: Globals.colors.text
-                opacity: parent.dnd ? 0 : 1
-                rotation: parent.dnd ? -180 : 0
-                scale: parent.dnd ? 0.3 : 1
-                Behavior on opacity { BaseMotion {} }
-                Behavior on rotation { BaseMotion {} }
-                Behavior on scale { BaseMotion {} }
-            }
-
-            BaseIcon {
-                anchors.centerIn: parent
-                icon: "bell-off"
-                size: Globals.typography.icon.md
-                color: Globals.colors.text
-                opacity: parent.dnd ? 1 : 0
-                rotation: parent.dnd ? 0 : 180
-                scale: parent.dnd ? 1 : 0.3
-                Behavior on opacity { BaseMotion {} }
-                Behavior on rotation { BaseMotion {} }
-                Behavior on scale { BaseMotion {} }
-            }
-        }
-    }
-
-    // ── SINGLE SOURCE OF TRUTH ──────────────────────────────────────────
-
-    readonly property var _menuModel: [
-        { page: "Style.qml",         title: "Style",         icon: "paintbrush"  },
-        { page: "Bar.qml",           title: "Bar",           icon: "panel-top"   },
-        { page: "../network/NetworkWifi.qml",      title: "Network",   icon: "wifi",      glyph: true },
-        { page: "../network/NetworkBluetooth.qml", title: "Bluetooth", icon: "bluetooth" },
-    ]
-
-    readonly property Item activeHover: {
-        for (var i = 0; i < menuRepeater.count; i++) {
-            var item = menuRepeater.itemAt(i);
-            if (item && item.hovered) return item;
-        }
-        return null;
-    }
-
+    // The SettingsGroup draws its own row indicators; the menu-level
+    // indicator only follows the mixer sliders.
     function _hoverPredicate() {
-        // A hovered item always wins, so the pointer can take over from the
-        // keyboard immediately; the keyboard highlight only shows when nothing
-        // is hovered.
         if (mixerItem.hoveredSlider) return mixerItem.hoveredSlider;
-        if (root.activeHover) return root.activeHover;
-        for (var i = 0; i < menuRepeater.count; i++) {
-            var navItem = menuRepeater.itemAt(i);
-            if (navItem && navItem.navHighlighted) return navItem;
-        }
         return null;
     }
 
@@ -102,45 +28,168 @@ SettingsPage {
     ColumnLayout {
         id: mainCol
         Layout.fillWidth: true
-        // The nav list and Silence row above and the mixer below are
-        // separate blocks, each closed by its own rule, so the blocks touch.
+        // The option group and the mixer below are separate blocks with
+        // the separator's margins between them, so the blocks touch.
         spacing: 0
 
-        Repeater {
-            id: menuRepeater
-            model: root._menuModel
+        SettingsGroup {
+            Layout.fillWidth: true
 
-            delegate: BaseListItem {
-                required property int index
-                required property var modelData
-
-                title: modelData.title
+            BaseListItem {
+                id: shellFontRow
+                leftIcon: "type"
+                title: "Font"
                 clickable: true
-                bounceTitleOnHover: true
-                verticalPadding: 0
-                leftIcon: modelData.icon
-                leftIconComponent: modelData.glyph ? fullNetworkGlyph : null
-                // The nav list is one block, closed by the separator below it,
-                // so it opts out of the per-row rule every settings row draws.
-                showSeparator: false
-                onClicked: root.pushPage(modelData.page)
+                onClicked: root.pushPage("Font.qml")
+
+                BaseText {
+                    text: Preferences.globals.shellFont
+                    muted: true
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                }
+
+                BaseIcon {
+                    icon: "chevron-right"
+                    color: shellFontRow.hovered ? Globals.colors.text : Globals.colors.muted
+                    Behavior on color { BaseMotion { } }
+                }
             }
-        }
 
-        // Silence lives here as a plain row, not a page: the only setting in
-        // the nav block with a switch instead of a chevron.
-        BaseListItem {
-            // leftIcon stays set (string unused for drawing once the glyph
-            // component lands) so the row separator keeps the nav indent.
-            leftIcon: "bell"
-            leftIconComponent: dndGlyph
-            title: "Silence"
-            verticalPadding: 0
-            showSeparator: false
+            BaseListItem {
+                leftIcon: "layout-grid"
+                title: "Scale"
 
-            BaseSwitch {
-                checked: Preferences.notifications.mode === 1
-                onToggled: Preferences.notifications.mode = checked ? 1 : 0
+                BaseSegmentedControl {
+                    Layout.fillWidth: true
+                    model: [
+                        { "label": "0.9x", "value": 0 },
+                        { "label": "1.0x", "value": 1 },
+                        { "label": "1.1x", "value": 2 }
+                    ]
+                    currentValue: Preferences.globals.scale
+                    onActivated: (index, value) => {
+                        Preferences.globals.scale = value;
+                    }
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "spline"
+                title: "Rounding"
+
+                BaseSegmentedControl {
+                    Layout.fillWidth: true
+                    model: [
+                        { "label": "Sharp", "value": "sharp" },
+                        { "label": "Soft",  "value": "soft" },
+                        { "label": "Round", "value": "round" }
+                    ]
+                    currentValue: Preferences.globals.rounding
+                    onActivated: (index, value) => {
+                        Preferences.globals.rounding = value;
+                    }
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "droplet"
+                title: "Opacity"
+
+                BaseSpinBox {
+                    from: 50
+                    to: 100
+                    stepSize: 5
+                    value: Math.round(Preferences.globals.backgroundOpacity * 100)
+                    suffix: "%"
+                    onValueChanged: Preferences.globals.backgroundOpacity = value / 100.0
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "frame"
+                title: "Outline"
+
+                BaseSwitch {
+                    checked: Preferences.globals.capsuleOutline
+                    onToggled: Preferences.globals.capsuleOutline = checked
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "layers"
+                title: "Shadow"
+
+                BaseSwitch {
+                    checked: Preferences.globals.shadow
+                    onToggled: Preferences.globals.shadow = checked
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "swatch-book"
+                title: "Hooks"
+
+                BaseSwitch {
+                    checked: Preferences.applications.theming
+                    onToggled: {
+                        Preferences.applications.theming = checked;
+                        if (checked) Theme.runHooks("manual");
+                    }
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "panel-top"
+                title: "Position"
+
+                BaseSegmentedControl {
+                    Layout.fillWidth: true
+                    model: [{ "label": "Top", "value": "top" }, { "label": "Bottom", "value": "bottom" }]
+                    currentValue: Preferences.bar.position
+                    onActivated: (index, value) => {
+                        Preferences.bar.position = value;
+                    }
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "unfold-vertical"
+                title: "Height"
+
+                BaseSpinBox {
+                    from: 30
+                    to: 100
+                    value: Preferences.bar.height
+                    suffix: "px"
+                    onValueChanged: Preferences.bar.height = value
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "grip-horizontal"
+                title: "Margin"
+
+                BaseSpinBox {
+                    to: 50
+                    value: Preferences.bar.marginTop
+                    suffix: "px"
+                    onValueChanged: Preferences.bar.marginTop = value
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "layout-grid"
+                title: "Workspace Count"
+                showSeparator: false
+
+                BaseSpinBox {
+                    from: 1
+                    to: 20
+                    value: Preferences.bar.workspaceCount
+                    onValueChanged: Preferences.bar.workspaceCount = value
+                }
             }
         }
 

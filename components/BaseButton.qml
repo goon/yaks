@@ -17,6 +17,9 @@ Rectangle {
     property int weight: Globals.typography.weight.normal
     property color hoverColor: "transparent"
     property bool hoverEnabled: true
+    // Caller-driven hover box for contexts where this button's MouseArea
+    // never sees hover (e.g. the StatusWing); box only, never tints the icon.
+    property bool forceHover: false
     property int paddingHorizontal: text !== "" ? Globals.geometry.spacing.lg : Globals.geometry.spacing.sm
     property int paddingVertical: Globals.geometry.spacing.sm
 
@@ -39,7 +42,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: parent.radius
-        color: root.hoverEnabled && mouseArea.containsMouse ? root.hoverColor : "transparent"
+        color: root.hoverEnabled && (mouseArea.containsMouse || root.forceHover) ? root.hoverColor : "transparent"
 
         Behavior on color { BaseMotion { duration: Globals.motion.hover } }
     }
