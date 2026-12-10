@@ -54,7 +54,6 @@ Item {
                 icon: "refresh-cw"
                 width: Globals.dimensions.controlHeightSmall
                 height: Globals.dimensions.controlHeightSmall
-                hoverColor: Globals.colors.hover
                 enabled: root.powered
                 opacity: root.powered ? 1 : 0.4
                 onClicked: root.scanClicked()
