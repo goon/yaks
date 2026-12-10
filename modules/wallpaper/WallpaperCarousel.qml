@@ -186,7 +186,9 @@ FocusScope {
                     sourceSize.width: 384
                     sourceSize.height: 216
                     fillMode: Image.PreserveAspectCrop
-                    cache: true
+                    // cache: false — measured +12 MiB retained in the pixmap
+                    // cache after one panel open; thumbs re-decode in ms.
+                    cache: false
                     asynchronous: true
                 }
 

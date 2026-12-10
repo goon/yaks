@@ -79,7 +79,15 @@ PanelWindow {
         visible: true
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: true
+        // Decode at screen width, not native size: a 6000px wallpaper is a
+        // 58 MiB bitmap to show 19 MiB of screen. Width-only keeps the aspect
+        // (cover-crop math unchanged); ponytail: portrait sources on a
+        // landscape screen save less, never wrong.
+        // cache: false — only the current wallpaper is ever shown, and the
+        // pixmap cache would otherwise retain every full-size decode.
+        sourceSize.width: Math.ceil((root.screen ? root.screen.width : root.width)
+            * (root.screen ? (root.screen.devicePixelRatio || 1) : 1))
+        cache: false
     }
 
     MouseArea {

@@ -122,11 +122,21 @@ QtObject {
     property string linkDetail: ""
     readonly property int _linkPollMs: 5000
 
+    // linkDetail is only read by the network page, so don't spawn nmcli
+    // twice every 5 s at idle; refresh on open keeps it never stale.
     property Timer _linkPoller: Timer {
         interval: root._linkPollMs
         repeat: true
-        running: root.connected
+        running: root.connected && Modules.activeModuleName === "network"
         onTriggered: root._refreshLinkDetail()
+    }
+
+    property Connections _networkModuleWatch: Connections {
+        target: Modules
+        function onActiveModuleNameChanged() {
+            if (Modules.activeModuleName === "network")
+                root._refreshLinkDetail();
+        }
     }
 
     function _refreshLinkDetail() {

@@ -19,6 +19,10 @@ BaseContainer {
         precision: SystemClock.Minutes
     }
 
+    // Bound by Bar's shared step tick; unused here (clock needs no ambient
+    // motion), present so the uniform Binding doesn't warn.
+    property int _stepTick: 0
+
     readonly property string _timeText: Qt.formatDateTime(systemClock.date, "HH:mm")
 
     // While a recording runs the clock gives way to its timer, tinted with the

@@ -24,6 +24,19 @@ stop() {
 	rm -f "$pidfile"
 	exit 0
 }
+# Claim the chain atomically. engine()'s pidfile check is not atomic with
+# the spawn, so racing calls (reload + safety timer) both passed it and
+# started duplicate chains. Holding the lock for our lifetime makes a
+# second supervisor block here and take over only if this one dies.
+exec 9>>"$pidfile.lock"
+flock 9
+if [ -r "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+	exit 0
+fi
+kill -0 "$shell" 2>/dev/null || exit 0
+
+# Trapped only now: a supervisor still blocked on flock must die quiet
+# (in particular, not rm the survivor's pidfile via stop()).
 trap stop TERM INT
 
 pipewire -c "$conf" &

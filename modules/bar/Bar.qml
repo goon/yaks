@@ -20,6 +20,19 @@ Item {
 
     readonly property real horizontalSpacing: Globals.geometry.spacing.lg
 
+    // One shared 10 fps tick for the bar's ambient motion (weather bob,
+    // workspace wave), bound into each component below. A single Timer means
+    // both dirty the same frame — one commit per tick instead of two — and
+    // it stops outright while the capsule shows a popout (opacity 0).
+    property int _stepTick: 0
+
+    Timer {
+        interval: 100
+        repeat: true
+        running: bar.opacity > 0.01
+        onTriggered: bar._stepTick++
+    }
+
     // Fixed left-to-right order of the bar components. Not user-reorderable.
     readonly property var componentOrder: ["weather", "workspaces", "clock"]
 
@@ -71,8 +84,17 @@ Item {
                     }
 
                     Loader {
+                        id: componentLoader
+
                         Layout.alignment: Qt.AlignVCenter
                         source: bar.resolveComponentSource(modelData)
+
+                        Binding {
+                            target: componentLoader.item
+                            property: "_stepTick"
+                            value: bar._stepTick
+                            when: componentLoader.item !== null
+                        }
                     }
                 }
             }

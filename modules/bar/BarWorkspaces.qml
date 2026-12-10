@@ -9,6 +9,9 @@ Item {
 
     readonly property int _waveMs: 2000
 
+    // Bound by Bar's shared 100 ms tick (see Bar.qml).
+    property int _stepTick: 0
+
     // Compositor.workspaces already builds a 1..workspaceCount slot list;
     // it now also reacts to Preferences.bar.workspaceCountChanged via Compositor.qml.
     readonly property var workspaces: Compositor.workspaces || []
@@ -65,6 +68,35 @@ Item {
                 readonly property bool isActive: index === layout.activeIndex
                 readonly property bool hasWindows: modelData.hasWindows
 
+                // The active-indicator wave, stepped by Bar's shared tick
+                // instead of two infinite ColorAnimations: at 160 Hz the
+                // animations repainted the capsule every vsync forever. A
+                // 2000 ms sine sampled at 10 fps is indistinguishable.
+                property real _wavePhase: 0
+                readonly property color _waveTop: Globals.colors.accentTop
+                readonly property color _waveBottom: Globals.colors.accentBottom
+
+                function _applyWave() {
+                    const f = 0.5 - 0.5 * Math.cos(2 * Math.PI * _wavePhase);
+                    const t = _waveTop, b = _waveBottom;
+                    gs1.color = Qt.rgba(t.r + (b.r - t.r) * f, t.g + (b.g - t.g) * f, t.b + (b.b - t.b) * f, 1);
+                    gs2.color = Qt.rgba(t.r + (b.r - t.r) * (1 - f), t.g + (b.g - t.g) * (1 - f), t.b + (b.b - t.b) * (1 - f), 1);
+                }
+
+                onIsActiveChanged: {
+                    if (isActive) { _wavePhase = 0; _applyWave(); }
+                    else { fadeGs1.start(); fadeGs2.start(); }
+                }
+
+                Connections {
+                    target: root
+                    function on_StepTickChanged() {
+                        if (!indicator.isActive) return;
+                        indicator._wavePhase = (indicator._wavePhase + 100 / (2 * root._waveMs)) % 1;
+                        indicator._applyWave();
+                    }
+                }
+
                 readonly property real targetWidth: isActive ? 28 : 8
                 readonly property real targetX: (layout.activeIndex !== -1 && index > layout.activeIndex) ? (index * 16 + 20) : (index * 16)
 
@@ -115,26 +147,11 @@ Item {
                         GradientStop { id: gs2; position: 1.0; color: Globals.colors.text }
                     }
 
-                    // Top stop: accentTop → accentBottom → accentTop (loops)
-                    SequentialAnimation {
-                        loops: Animation.Infinite
-                        running: indicator.isActive
-                        // Snap to start colour so each loop begins correctly
-                        ColorAnimation { target: gs1; property: "color"; to: Globals.colors.accentTop; duration: 0 }
-                        ColorAnimation { target: gs1; property: "color"; to: Globals.colors.accentBottom; duration: root._waveMs; easing.type: Easing.InOutSine }
-                        ColorAnimation { target: gs1; property: "color"; to: Globals.colors.accentTop; duration: root._waveMs; easing.type: Easing.InOutSine }
-                        onRunningChanged: if (!running) fadeGs1.start()
-                    }
-
-                    // Bottom stop: accentBottom → accentTop → accentBottom (opposite phase)
-                    SequentialAnimation {
-                        loops: Animation.Infinite
-                        running: indicator.isActive
-                        ColorAnimation { target: gs2; property: "color"; to: Globals.colors.accentBottom; duration: 0 }
-                        ColorAnimation { target: gs2; property: "color"; to: Globals.colors.accentTop; duration: root._waveMs; easing.type: Easing.InOutSine }
-                        ColorAnimation { target: gs2; property: "color"; to: Globals.colors.accentBottom; duration: root._waveMs; easing.type: Easing.InOutSine }
-                        onRunningChanged: if (!running) fadeGs2.start()
-                    }
+                    // Wave driver: gs1 runs accentTop → accentBottom → accentTop
+                    // over 2×_waveMs (gs2 opposite phase, see _applyWave),
+                    // advanced by the delegate's Connections on root._stepTick.
+                    // While the bar face is hidden behind a popout the tick
+                    // stops, colours stay mid-wave, and it resumes on return.
 
                     // Fade back to solid text colour when deactivated
                     ColorAnimation { id: fadeGs1; target: gs1; property: "color"; to: Globals.colors.text; duration: Globals.motion.hover }
