@@ -18,24 +18,16 @@ SettingsPage {
             Layout.fillWidth: true
 
             BaseListItem {
-                id: shellFontRow
-                leftIcon: "type"
-                title: "Font"
-                clickable: true
-                onClicked: root.pushPage("Font.qml")
+                leftIcon: "panel-top"
+                title: "Position"
 
-                BaseText {
-                    text: Preferences.globals.shellFont
-                    muted: true
-                    elide: Text.ElideRight
+                BaseSegmentedControl {
                     Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignRight
-                }
-
-                BaseIcon {
-                    icon: "chevron-right"
-                    color: shellFontRow.hovered ? Globals.colors.text : Globals.colors.muted
-                    Behavior on color { BaseMotion { } }
+                    model: [{ "label": "Top", "value": "top" }, { "label": "Bottom", "value": "bottom" }]
+                    currentValue: Preferences.bar.position
+                    onActivated: (index, value) => {
+                        Preferences.bar.position = value;
+                    }
                 }
             }
 
@@ -54,6 +46,53 @@ SettingsPage {
                     onActivated: (index, value) => {
                         Preferences.globals.scale = value;
                     }
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "unfold-vertical"
+                title: "Height"
+
+                BaseSpinBox {
+                    from: 30
+                    to: 100
+                    value: Preferences.bar.height
+                    suffix: "px"
+                    onValueChanged: Preferences.bar.height = value
+                }
+            }
+
+            BaseListItem {
+                leftIcon: "grip-horizontal"
+                title: "Margin"
+
+                BaseSpinBox {
+                    to: 50
+                    value: Preferences.bar.marginTop
+                    suffix: "px"
+                    onValueChanged: Preferences.bar.marginTop = value
+                }
+            }
+
+            BaseListItem {
+                id: shellFontRow
+                leftIcon: "type"
+                title: "Font"
+                clickable: true
+                onClicked: root.pushPage("Font.qml")
+
+                BaseText {
+                    text: Preferences.globals.shellFont
+                    muted: true
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                }
+
+                BaseIcon {
+                    icon: "chevron-right"
+                    color: shellFontRow.hovered ? Globals.colors.text : Globals.colors.muted
+                    Behavior on color { BaseMotion { } }
                 }
             }
 
@@ -119,45 +158,6 @@ SettingsPage {
                         Preferences.applications.theming = checked;
                         if (checked) Theme.runHooks("manual");
                     }
-                }
-            }
-
-            BaseListItem {
-                leftIcon: "panel-top"
-                title: "Position"
-
-                BaseSegmentedControl {
-                    Layout.fillWidth: true
-                    model: [{ "label": "Top", "value": "top" }, { "label": "Bottom", "value": "bottom" }]
-                    currentValue: Preferences.bar.position
-                    onActivated: (index, value) => {
-                        Preferences.bar.position = value;
-                    }
-                }
-            }
-
-            BaseListItem {
-                leftIcon: "unfold-vertical"
-                title: "Height"
-
-                BaseSpinBox {
-                    from: 30
-                    to: 100
-                    value: Preferences.bar.height
-                    suffix: "px"
-                    onValueChanged: Preferences.bar.height = value
-                }
-            }
-
-            BaseListItem {
-                leftIcon: "grip-horizontal"
-                title: "Margin"
-
-                BaseSpinBox {
-                    to: 50
-                    value: Preferences.bar.marginTop
-                    suffix: "px"
-                    onValueChanged: Preferences.bar.marginTop = value
                 }
             }
 
