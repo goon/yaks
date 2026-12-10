@@ -91,15 +91,11 @@ Item {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: (mouse) => {
-                        if (mouse.button === Qt.RightButton) {
-                            Modules.toggleSettings();
-                        } else {
-                            root.localActiveId = modelData.id;
-                            syncTimer.restart();
-                            Compositor.switchToWorkspace(modelData.id);
-                        }
+                    acceptedButtons: Qt.LeftButton
+                    onClicked: () => {
+                        root.localActiveId = modelData.id;
+                        syncTimer.restart();
+                        Compositor.switchToWorkspace(modelData.id);
                     }
                 }
 

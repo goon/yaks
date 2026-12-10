@@ -32,6 +32,13 @@ Item {
         return map[name] || "";
     }
 
+    // Below the layout so component clicks win; empty gaps land here.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: Modules.toggleSettings()
+    }
+
     RowLayout {
         id: contentLayout
 
