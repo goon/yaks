@@ -99,9 +99,9 @@ PanelWindow {
     readonly property bool isToast: Modules.moduleKind(shown) === "toast"
     readonly property bool grabsFocus: mode !== "rest" && Modules.moduleKind(shown) === "popout"
 
-    // Rest-face reveal: a wing past the bar's right edge, hover-latched and
+    // Rest-face reveal: a drawer past the bar's right edge, hover-latched and
     // owned by this window.
-    property bool statusWingOpen: false
+    property bool barDrawerOpen: false
     readonly property bool restFace: mode === "rest" && phase === Capsule.Phase.Rest
     // The bar is only centered while a popout is returning to rest; every other
     // phase keeps it pinned to the screen edge so reveals never move it.
@@ -120,8 +120,8 @@ PanelWindow {
         ? Preferences.bar.marginTop
         : (capsuleRoot.height - normalCapsuleHeight - Preferences.bar.marginTop)
 
-    // The wing adds to the rest target; the bar itself never grows.
-    readonly property real statusWingWidth: statusWing.implicitWidth
+    // The drawer adds to the rest target; the bar itself never grows.
+    readonly property real barDrawerWidth: barDrawer.implicitWidth
 
     // While a fresh module measures, targets hold at the geometry captured
     // in _startLoad so the morph runs once, to the measured size, instead of
@@ -137,7 +137,7 @@ PanelWindow {
     // the registry estimate.
     readonly property real targetCapsuleWidth: _measuringFresh ? _holdWidth
         : mode === "rest"
-        ? normalCapsuleWidth + (statusWingOpen ? statusWingWidth : 0)
+        ? normalCapsuleWidth + (barDrawerOpen ? barDrawerWidth : 0)
         : (nextItem ? (nextItem.implicitWidth || 0) + totalWidthPadding
                     : (currentItem ? (currentItem.implicitWidth || 0) + totalWidthPadding
                                    : Modules.expectedWidth(shown)))
@@ -148,7 +148,7 @@ PanelWindow {
                     : (currentItem ? (currentItem.implicitHeight || 0) + totalHeightPadding
                                    : Modules.expectedHeight(shown)))
 
-    // At rest the left edge is pinned so the wing can grow rightward without
+    // At rest the left edge is pinned so the drawer can grow rightward without
     // shifting the bar; popouts stay centered.
     readonly property real targetCapsuleX: _measuringFresh ? _holdX
         : mode === "rest"
@@ -169,7 +169,7 @@ PanelWindow {
     mask: {
         if (capsuleRoot.isCapsuleMorphed && !capsuleRoot.isToast)
             return null;
-        // At rest the wing morphs toward its target; the input region is the
+        // At rest the drawer morphs toward its target; the input region is the
         // target from the first frame so the pointer can outrun the visual edge.
         if (capsuleRoot.phase === Capsule.Phase.Rest)
             return capsuleRegion;
@@ -298,11 +298,11 @@ PanelWindow {
                 enabled: opacity > 0.01
             }
 
-            // ── REST WING ──────────────────────────────────────────────
-            // The wing extends past the bar's right edge. It is instantiated
+            // ── REST DRAWER ────────────────────────────────────────────
+            // The drawer extends past the bar's right edge. It is instantiated
             // at rest and only takes space while its hover latch is open.
-            StatusWing {
-                id: statusWing
+            BarDrawer {
+                id: barDrawer
 
                 x: bar.width
                 y: bar.y
@@ -312,35 +312,35 @@ PanelWindow {
 
                 visible: capsuleRoot.restFace
                 enabled: opacity > 0.01
-                opacity: capsuleRoot.statusWingOpen ? 1 : 0
+                opacity: capsuleRoot.barDrawerOpen ? 1 : 0
                 Behavior on opacity { BaseMotion { duration: Globals.motion.hover } }
             }
 
-            // Scoped to the trigger strip plus the wing, and invisible unless
+            // Scoped to the trigger strip plus the drawer, and invisible unless
             // at rest, so it never sits over bar or module controls.
             Item {
-                id: wingHoverZone
+                id: drawerHoverZone
 
                 x: bar.width - capsuleRoot.capsulePad
                 y: bar.y
                 width: capsuleRoot.capsulePad
-                    + (capsuleRoot.statusWingOpen ? statusWing.implicitWidth : 0)
+                    + (capsuleRoot.barDrawerOpen ? barDrawer.implicitWidth : 0)
                 height: bar.height
                 visible: capsuleRoot.restFace
 
                 HoverHandler {
                     blocking: false
                     onHoveredChanged: {
-                        capsuleRoot.statusWingOpen = hovered
+                        capsuleRoot.barDrawerOpen = hovered
                         if (!hovered)
-                            statusWing.hoveredIcon = -1
+                            barDrawer.hoveredIcon = -1
                     }
-                    // Sole hover source over the wing: icons below this
+                    // Sole hover source over the drawer: icons below this
                     // handler never see hover themselves, so derive their
-                    // hovered index from the zone point (zone->wing is a
+                    // hovered index from the zone point (zone->drawer is a
                     // capsulePad x-offset, same y).
                     onPointChanged: if (hovered)
-                        statusWing.hoveredIcon = statusWing.hitIcon(
+                        barDrawer.hoveredIcon = barDrawer.hitIcon(
                             point.position.x - capsuleRoot.capsulePad, point.position.y)
                 }
             }
@@ -502,7 +502,7 @@ PanelWindow {
     function _onIntentChanged() {
         const intent = Modules.activeModuleName;
 
-        if (intent !== "") statusWingOpen = false;
+        if (intent !== "") barDrawerOpen = false;
 
         if (intent === "") {
             _startClose();

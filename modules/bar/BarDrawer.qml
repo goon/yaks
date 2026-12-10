@@ -2,17 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 
-// The hover wing: status actions past the bar's right edge. Its width is what
-// the capsule reserves while the wing latch is open.
 Item {
     id: root
 
     required property real capsulePad
 
-    // Index into buttons.children (wifi, bluetooth, equalizer, dnd, settings),
-    // or -1. Driven by Capsule's wing zone HoverHandler point: that handler
-    // sits over the wing and starves the icons' own MouseAreas of hover
-    // (presses still land, so boxes flashed on click only).
     property int hoveredIcon: -1
 
     function hitIcon(px, py) {
@@ -38,13 +32,6 @@ Item {
         height: implicitHeight
         spacing: Globals.geometry.spacing.md
 
-        // Signal-aware WiFi button: BaseButton can only draw a Lucide name,
-        // so this mirrors its press behaviour around NetworkGlyph; its hover
-        // box comes from hoveredIcon like the BaseButtons beside it.
-        // signalStrength is 0 while disconnected (unlit 0% glyph); `on`
-        // carries the radio-off slash, exactly as in the device list. The
-        // glyph box uses Menu's 22*scale full-strength size: an md box
-        // renders visibly smaller than the md Lucide icons beside it.
         Item {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: wifiGlyph.implicitWidth + (Globals.geometry.spacing.sm * 2)
@@ -106,8 +93,6 @@ Item {
             onClicked: Modules.toggleModule("equalizer")
         }
 
-        // DND toggle: the Silence row's bell rotate/morph (see Menu.qml
-        // dndGlyph), in the same hover/press shell as the WiFi button.
         Item {
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: bellBox.implicitWidth + (Globals.geometry.spacing.sm * 2)

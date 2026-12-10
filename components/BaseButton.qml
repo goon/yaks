@@ -18,7 +18,7 @@ Rectangle {
     property color hoverColor: "transparent"
     property bool hoverEnabled: true
     // Caller-driven hover box for contexts where this button's MouseArea
-    // never sees hover (e.g. the StatusWing); box only, never tints the icon.
+    // never sees hover (e.g. the BarDrawer); box only, never tints the icon.
     property bool forceHover: false
     property int paddingHorizontal: text !== "" ? Globals.geometry.spacing.lg : Globals.geometry.spacing.sm
     property int paddingVertical: Globals.geometry.spacing.sm
