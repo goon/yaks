@@ -187,6 +187,7 @@ Item {
             id: controlRow
             visible: root.control !== null
             Layout.preferredWidth: layout.width * root.controlWidthRatio
+            Layout.maximumWidth: layout.width * root.controlWidthRatio
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             spacing: Globals.geometry.spacing.xs
 
@@ -224,6 +225,6 @@ Item {
         anchors.right: parent.right
         anchors.leftMargin: root.leftIcon !== ""
             ? Globals.geometry.spacing.sm + Globals.typography.icon.md + Globals.geometry.spacing.sm
-            : Globals.geometry.spacing.sm
+            : 0
     }
 }

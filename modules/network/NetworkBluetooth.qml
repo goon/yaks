@@ -111,8 +111,12 @@ SettingsPage {
         spacing: Globals.geometry.spacing.sm
 
         NetworkHeader {
-            Layout.fillWidth: true
-            enabled: !!Bluetooth.powered
+            title: "Bluetooth"
+            subtitle: !Bluetooth.powered ? "Off"
+                : Bluetooth.connectedCount > 0
+                    ? Bluetooth.connectedCount + (Bluetooth.connectedCount === 1 ? " device connected" : " devices connected")
+                    : "No devices connected"
+            powered: !!Bluetooth.powered
             scanning: Bluetooth.scanning
             onScanClicked: Bluetooth.scan()
             onToggleClicked: Bluetooth.togglePower()

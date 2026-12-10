@@ -12,8 +12,11 @@ SettingsPage {
         spacing: Globals.geometry.spacing.sm
 
         NetworkHeader {
-            Layout.fillWidth: true
-            enabled: Network.wifiEnabled
+            title: "Wi-Fi"
+            subtitle: !Network.wifiEnabled ? "Off"
+                : Network.connected ? "Connected to " + Network.ssid
+                : "Not connected"
+            powered: Network.wifiEnabled
             scanning: Network.scanning
             onScanClicked: Network.toggleScan()
             onToggleClicked: Network.toggleWifi()
