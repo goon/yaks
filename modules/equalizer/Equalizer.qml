@@ -290,8 +290,11 @@ BaseContainer {
         property int size: Globals.typography.icon.md
         property color color: Globals.colors.text
         property bool muted: false
+        property bool framed: true
 
-        readonly property real glyphSize: sourceIcon.size - Globals.geometry.spacing.md * 2
+        readonly property real glyphSize: sourceIcon.framed
+            ? sourceIcon.size - Globals.geometry.spacing.md * 2
+            : sourceIcon.size
 
         signal clicked()
         signal rightClicked()
@@ -303,6 +306,7 @@ BaseContainer {
         Behavior on opacity { BaseMotion { } }
 
         Rectangle {
+            visible: sourceIcon.framed
             anchors.fill: parent
             radius: Globals.shape.sm
             color: iconMouse.containsMouse ? Globals.colors.hover : "transparent"
@@ -340,6 +344,7 @@ BaseContainer {
         MouseArea {
             id: iconMouse
 
+            enabled: sourceIcon.framed
             anchors.fill: parent
             anchors.margins: -Globals.geometry.spacing.xs
             hoverEnabled: true
@@ -431,22 +436,23 @@ BaseContainer {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: Globals.geometry.spacing.md
+        spacing: Globals.geometry.spacing.sm
 
-        BaseIcon {
+        SourceIcon {
             Layout.alignment: Qt.AlignVCenter
-            icon: Equalizer.enabled ? "audio-lines" : "audio-lines-off"
+            framed: false
             size: Globals.typography.icon.md
             color: Globals.colors.muted
+            primaryIcon: "audio-lines"
+            secondaryIcon: "audio-lines-off"
+            secondary: !Equalizer.enabled
         }
 
         BaseText {
             Layout.fillWidth: true
-            text: "EQUALIZER"
-            color: Globals.colors.muted
-            pixelSize: Globals.typography.size.md
+            text: "Equalizer"
+            pixelSize: Globals.typography.size.lg
             weight: Globals.typography.weight.demi
-            font.letterSpacing: 1.6 * Globals.shellScale
         }
 
         BaseSwitch {
@@ -541,12 +547,10 @@ BaseContainer {
                 spacing: Globals.geometry.spacing.md
 
                 BaseText {
-                    text: "PROFILE"
+                    text: "Profile"
                     Layout.preferredWidth: 60 * Globals.shellScale
-                    color: Globals.colors.faint
-                    pixelSize: Globals.typography.size.xs
+                    pixelSize: Globals.typography.size.lg
                     weight: Globals.typography.weight.demi
-                    font.letterSpacing: 1.6 * Globals.shellScale
                 }
 
                 BaseDropdown {

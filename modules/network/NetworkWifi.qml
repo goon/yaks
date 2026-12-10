@@ -13,9 +13,6 @@ SettingsPage {
 
         NetworkHeader {
             title: "Wi-Fi"
-            subtitle: !Network.wifiEnabled ? "Off"
-                : Network.connected ? "Connected to " + Network.ssid
-                : "Not connected"
             powered: Network.wifiEnabled
             scanning: Network.scanning
             onScanClicked: Network.toggleScan()

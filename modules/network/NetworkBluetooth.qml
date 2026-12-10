@@ -112,10 +112,6 @@ SettingsPage {
 
         NetworkHeader {
             title: "Bluetooth"
-            subtitle: !Bluetooth.powered ? "Off"
-                : Bluetooth.connectedCount > 0
-                    ? Bluetooth.connectedCount + (Bluetooth.connectedCount === 1 ? " device connected" : " devices connected")
-                    : "No devices connected"
             powered: !!Bluetooth.powered
             scanning: Bluetooth.scanning
             onScanClicked: Bluetooth.scan()
