@@ -10,10 +10,10 @@
 
 Yaks is a personal daily driver, developed first and foremost for myself.
 
-If you notice what most consider a "standard" feature found in other shells to be missing it was likely excluded intentionally:
+You may notice what most would consider a "standard" feature found in other shells to be missing here, that's intentional...
 
-- Power Buttons? Bind them in Hyprland.
-- Media Controls? Use your keybinds.
+- Power Buttons? Bind them in your compositor.
+- Media Controls? Refer to power buttons.
 - Notification History? If you missed a notification it probably wasn't that important.
 
 > [!IMPORTANT]
