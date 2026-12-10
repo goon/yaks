@@ -10,27 +10,9 @@ SettingsPage {
         StackView.view.pushPage(Qt.resolvedUrl(name), name);
     }
 
-    // The SettingsGroup draws its own row indicators; the menu-level
-    // indicator only follows the brightness slider.
-    function _hoverPredicate() {
-        if (displaySlider.hovered) return displaySlider;
-        return null;
-    }
-
-    Item {
-        Layout.fillWidth: true
-        implicitHeight: 0
-        BaseIndicator {
-            hoverPredicate: root._hoverPredicate
-        }
-    }
-
     ColumnLayout {
         id: mainCol
         Layout.fillWidth: true
-        // The option group and the brightness slider below are separate
-        // blocks with the separator's margins between them, so the blocks touch.
-        spacing: 0
 
         SettingsGroup {
             Layout.fillWidth: true
@@ -191,30 +173,6 @@ SettingsPage {
                     onValueChanged: Preferences.bar.workspaceCount = value
                 }
             }
-        }
-
-        BaseSeparator {
-            Layout.fillWidth: true
-            Layout.topMargin: Globals.geometry.spacing.md
-            Layout.bottomMargin: Globals.geometry.spacing.md
-        }
-
-        BaseSlider {
-            id: displaySlider
-
-            Layout.fillWidth: true
-            Layout.leftMargin: Globals.geometry.spacing.sm
-            iconSize: Globals.typography.icon.md
-            iconGap: Globals.geometry.spacing.md
-            icon: "sun"
-            stepSize: 0.01
-
-            Binding on value {
-                value: Display.brightness
-                when: !displaySlider.pressed
-                restoreMode: Binding.RestoreBinding
-            }
-            onValueChangedByUser: Display.setBrightness(value)
         }
 
     }

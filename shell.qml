@@ -5,7 +5,6 @@ import Quickshell.Io
 import qs
 
 ShellRoot {
-    property var _display: Display
     property var _peripherals: Peripherals
     property var _notifications: Notifications
     property var _equalizer: Equalizer
